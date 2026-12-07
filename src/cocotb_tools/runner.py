@@ -226,6 +226,9 @@ class Runner(ABC):
             else get_abs_path("sim_build")
         )
         self.parameters: Mapping[str, object] = {}
+        self._sources: list[_ValueAndTag] = []
+        self._vhdl_sources: list[_ValueAndTag] = []
+        self._verilog_sources: list[_ValueAndTag] = []
 
         self.log = logging.getLogger(type(self).__qualname__)
         self.log.setLevel(logging.INFO)
@@ -271,7 +274,7 @@ class Runner(ABC):
                     f"{type(self).__qualname__} does not support {lang!r}."
                 )
 
-        source_langs.remove(hdl_toplevel_lang)
+        source_langs.discard(hdl_toplevel_lang)
 
         return hdl_toplevel_lang, source_langs
 

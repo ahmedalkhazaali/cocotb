@@ -207,6 +207,31 @@ def test_runner(
         assert (runner.build_dir / "clean_test_file").is_file()
 
 
+def test_test_without_build(tmp_path):
+    """A new Runner can run tests on an existing build."""
+    hdl_toplevel_lang = os.getenv("TOPLEVEL_LANG", "verilog")
+    if hdl_toplevel_lang == "verilog":
+        sources = [runner_design_dir / "runner.sv"]
+    else:
+        sources = [runner_design_dir / "runner.vhdl"]
+    get_runner(sim).build(
+        sources=sources,
+        hdl_toplevel="runner",
+        parameters={"WIDTH_IN": "8", "WIDTH_OUT": "8"},
+        defines={"DEFINE": 4, "DEFINE_STR": string_define_value},
+        includes=[basic_hierarchy_module_dir],
+        build_args=[VHDL("-v93")] if sim == "xcelium" else [],
+        build_dir=tmp_path,
+    )
+
+    get_runner(sim).test(
+        hdl_toplevel="runner",
+        hdl_toplevel_lang=hdl_toplevel_lang,
+        test_module="test_runner",
+        build_dir=tmp_path,
+    )
+
+
 @pytest.mark.skipif(
     sim != "nvc", reason="Skipping test because it is only for the NVC simulator"
 )
